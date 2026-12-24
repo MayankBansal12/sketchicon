@@ -1,8 +1,8 @@
 {
   "name": "create-sketchicon",
-  "version": "0.2.0",
-  "description": "Framework-aware React and Vue installer and migration tool for SketchIcon",
-  "keywords": ["icons", "react", "vue", "initializer", "cli", "sketchicon"],
+  "version": "0.3.0",
+  "description": "Install SketchIcon for React, Next.js, Vue, Preact, vanilla JavaScript, React Native or Expo",
+  "keywords": ["icons", "react", "vue", "preact", "vanilla", "react-native", "expo", "initializer", "cli", "sketchicon"],
   "type": "module",
   "files": ["dist", "README.md", "LICENSE"],
   "bin": {

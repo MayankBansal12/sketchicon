@@ -100,6 +100,8 @@ try {
     'import Search from "@sketchicon/lucide/icons/search";',
     'import Home from "@sketchicon/hugeicons/icons/home-01";',
     'import { SketchIcon } from "sketchicon/server";',
+    'import { access } from "node:fs/promises";',
+    'await access(new URL(import.meta.resolve("sketchicon/native")));',
     "for (const icon of [Search, Home]) {",
     "  const html = renderToStaticMarkup(createElement(SketchIcon, { icon }));",
     "  if (!html.startsWith('<svg')) process.exit(1);",
@@ -111,6 +113,15 @@ try {
   const bin = path.join(temporaryRoot, "node_modules", ".bin", "sketchicon");
   const { stdout: help } = await exec(bin, ["--help"], { cwd: temporaryRoot });
   assert.match(help, new RegExp(`sketchicon@${installerTag}`));
+
+  for (const framework of ["next", "react-native", "expo"]) {
+    const { stdout: plan } = await exec(bin, [
+      "--framework", framework, "--lucide", "--dry-run", "--package-manager", "npm",
+    ], { cwd: temporaryRoot });
+    assert.ok(plan.includes(`Install: npm install sketchicon@${requested} @sketchicon/lucide@${requested}`));
+    if (framework === "react-native") assert.ok(plan.includes("react-native-svg@^15.0.0"));
+    if (framework === "expo") assert.ok(plan.includes("Then: npx expo install react-native-svg --npm"));
+  }
 
   for (const [framework, adapter] of [["vue", "@sketchicon/vue"], ["preact", "@sketchicon/preact"], ["vanilla", "@sketchicon/dom"]]) {
     const directory = path.join(temporaryRoot, framework);
@@ -129,7 +140,7 @@ try {
       `import * as adapter from "${adapter}"; if (!adapter.${framework === "vanilla" ? "createSketchIcon" : "SketchIcon"}) process.exit(1);`], { cwd: directory });
   }
 
-  console.log(`Verified public React/Preact/vanilla npx installations and React rendering for SketchIcon ${requested}.`);
+  console.log(`Verified public React, Vue, Preact and vanilla installs, React rendering, native entry and Next.js, React Native and Expo install plans for SketchIcon ${requested}.`);
 } finally {
   await rm(temporaryRoot, { recursive: true, force: true });
 }

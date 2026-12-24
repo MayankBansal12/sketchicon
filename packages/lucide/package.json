@@ -1,6 +1,6 @@
 {
   "name": "@sketchicon/lucide",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Lucide geometry for SketchIcon",
   "keywords": ["icons", "lucide", "sketch", "hand-drawn", "svg"],
   "type": "module",
@@ -27,7 +27,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sketchicon/core": "0.2.0"
+    "@sketchicon/core": "0.3.0"
   },
   "engines": {
     "node": ">=20.11.1"

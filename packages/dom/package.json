@@ -1,6 +1,6 @@
 {
   "name": "@sketchicon/dom",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Deterministic hand-drawn SVG icons for vanilla JavaScript",
   "keywords": [
     "icons",
@@ -33,7 +33,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sketchicon/core": "0.2.0"
+    "@sketchicon/core": "0.3.0"
   },
   "engines": {
     "node": ">=20.11.1"
