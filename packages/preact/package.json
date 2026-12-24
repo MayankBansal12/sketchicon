@@ -1,6 +1,6 @@
 {
   "name": "@sketchicon/preact",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Deterministic hand-drawn SVG icons for Preact",
   "keywords": [
     "icons",
@@ -28,7 +28,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sketchicon/core": "0.2.0"
+    "@sketchicon/core": "0.3.0"
   },
   "peerDependencies": {
     "preact": "^10.29.8"

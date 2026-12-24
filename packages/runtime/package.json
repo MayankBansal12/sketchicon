@@ -1,6 +1,6 @@
 {
   "name": "sketchicon",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Deterministic hand-drawn SVG icons for React and React Native",
   "keywords": ["icons", "react", "react-native", "expo", "sketch", "hand-drawn", "svg"],
   "type": "module",
@@ -44,7 +44,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sketchicon/core": "0.2.0"
+    "@sketchicon/core": "0.3.0"
   },
   "peerDependencies": {
     "react": ">=18 <20",

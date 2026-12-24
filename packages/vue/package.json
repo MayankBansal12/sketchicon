@@ -1,6 +1,6 @@
 {
   "name": "@sketchicon/vue",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Deterministic hand-drawn SVG icon component for Vue 3",
   "keywords": ["icons", "vue", "vue3", "sketch", "hand-drawn", "svg"],
   "type": "module",
@@ -20,7 +20,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sketchicon/core": "0.2.0"
+    "@sketchicon/core": "0.3.0"
   },
   "peerDependencies": {
     "vue": ">=3.3 <4"
