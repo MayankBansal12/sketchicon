@@ -1,116 +1,73 @@
 # sketchicon
 
-The lightweight React and React Native runtime for deterministic hand-drawn SVG geometry.
+Hand-drawn icons for React 18 and 19, Next.js, React Native and Expo.
+[Browse icons](https://sketchicon.com/#icons) · [Other frameworks](https://github.com/MayankBansal12/sketchicon#installation)
 
-Use the initializer to select optional catalogs:
-
-```sh
-npx sketchicon@latest
-```
-
-Use `--lucide`, `--hugeicons`, or `--all` for a non-interactive one-command setup.
-`npx create-sketchicon@latest` remains available as a compatibility alias.
-
-Or install manually:
+## React
 
 ```sh
-npm install sketchicon@latest @sketchicon/lucide@latest
+npm install sketchicon @sketchicon/lucide
 ```
 
 ```tsx
 import Search from "@sketchicon/lucide/icons/search";
 import { SketchIcon } from "sketchicon";
 
-<SketchIcon icon={Search} aria-label="Search" />;
+export function SearchIcon() {
+  return <SketchIcon icon={Search} size={20} roughness={1} aria-label="Search" />;
+}
 ```
 
-Use `sketchicon/server` in React Server Component modules that do not need refs or
-event handlers. It is hook-free, has no `"use client"` boundary, and produces the
-same SVG markup as the default client entry. The `sketchicon/runtime` and
-`sketchicon/core` entry points remain available for compatibility. Conventional
-SSR is covered on React 18 and 19; the React Server Component condition requires
-React 19 because stable React 18 marks that condition unsupported.
+Pass standard SVG props and a ref to the SVG element. Unlabeled icons are decorative.
+Use `title`, `aria-label` or `aria-labelledby` for meaningful icons.
 
-## Framework selection
+The defaults are `size={24}`, `strokeWidth={1.5}`, `roughness={1.5}` and `seed={0}`.
+Set `roughness={0}` for clean strokes or increase it up to `2`.
 
-```sh
-npx sketchicon@latest --framework preact --lucide
-npx sketchicon@latest --framework vanilla --hugeicons
+## Next.js
+
+Use the server entry in a React 19 Server Component.
+
+```tsx
+import { SketchIcon } from "sketchicon/server";
 ```
 
-`--framework` accepts `react`, `vue`, `preact`, `vanilla`, `next`, `react-native`, or `expo`. It selects `sketchicon`, `@sketchicon/preact`, or `@sketchicon/dom` respectively, plus your chosen packs. The compatibility `create-sketchicon` command accepts the same flags. Existing dependencies are retained; this does not convert components between frameworks. Migrate a 0.1 project with `--framework react` first.
+The server entry accepts serializable SVG props. Use `sketchicon` in a client component for refs or event handlers.
 
 ## React Native and Expo
 
-Use the `sketchicon/native` entry for React Native 0.79+ and Expo SDK 53+.
-It renders with `react-native-svg` and accepts the same Lucide, Hugeicons, and
-custom geometry. Metro package exports must remain enabled (the default in
-these versions) so the native entry and direct icon imports can resolve.
+Run `npx sketchicon@latest --lucide` in your app. It installs the runtime, icon pack and `react-native-svg`. To install manually, choose the commands for your project.
 
-In an existing Expo app:
+**Expo SDK 53+**
 
 ```sh
 npm install sketchicon @sketchicon/lucide
 npx expo install react-native-svg
 ```
 
-Expo Go includes the native SVG implementation. Use `expo install` to select the
-JavaScript version compatible with your SDK; no SVG transformer is needed.
-
-In an existing bare React Native app:
+**React Native 0.79+**
 
 ```sh
-npm install sketchicon @sketchicon/lucide react-native-svg
-cd ios && pod install
+npm install sketchicon @sketchicon/lucide react-native-svg@^15.0.0
 ```
 
-Rebuild the native app after adding `react-native-svg`. Choose a 15.x version
-compatible with your React Native version using the
-[react-native-svg compatibility table](https://github.com/software-mansion/react-native-svg#supported-react-native-versions).
+Choose a [compatible 15.x version](https://github.com/software-mansion/react-native-svg#supported-react-native-versions). For bare apps, run `pod install` in `ios/` for iOS and rebuild the app. Keep Metro package exports enabled.
 
 ```tsx
 import Search from "@sketchicon/lucide/icons/search";
 import { SketchIcon } from "sketchicon/native";
 
 export function SearchIcon() {
-  return (
-    <SketchIcon
-      icon={Search}
-      size={24}
-      color="#2563eb"
-      accessibilityLabel="Search"
-      style={{ margin: 8 }}
-    />
-  );
+  return <SketchIcon icon={Search} color="#2563eb" accessibilityLabel="Search" />;
 }
 ```
 
-Hugeicons work by installing `@sketchicon/hugeicons` and passing geometry such as
-`import Home from "@sketchicon/hugeicons/icons/home-01"`. Prefer direct icon imports
-to avoid loading the entire catalog in Metro.
+Native strokes default to black. `title` is an alias for `accessibilityLabel`. Unlabeled icons are decorative. Props such as `style`, `onPress` and `testID` pass through to `Svg`, which also receives the ref.
 
-`size`, `roughness`, `seed`, and `strokeWidth` keep the web defaults. Native color
-defaults to black; pass `color` or `stroke` explicitly because React Native does
-not inherit CSS text color. Native SVG props such as `style`, `onPress`, `testID`,
-`width`, and `height` pass through. Refs point to the `react-native-svg` `Svg`
-instance rather than an `SVGSVGElement`.
+## Other imports
 
-Use `accessibilityLabel` for meaningful icons; `title` is an alias for that label.
-Unlabeled icons are hidden from accessibility by default. Explicit accessibility
-props can override these defaults. Use a labeled React Native `Pressable` around
-a decorative icon when building an icon button.
+- `@sketchicon/hugeicons` supplies the Hugeicons Core Free pack. Prefer direct icon imports in Metro and on servers.
+- `sketchicon/core` exports `renderSketch` for custom geometry.
+- `sketchicon/runtime` remains available for existing React apps.
 
-The native entry also works with Expo web. The `sketchicon` and
-`sketchicon/runtime` entries continue to render browser SVG. The initializer
-selects icon packs; install `react-native-svg` separately with the command above.
-Web-only consumers do not need either native peer dependency.
-
-## Framework-aware installation
-
-Run `npx sketchicon@latest --yes` in an existing app. Direct dependencies identify React, Next.js, Vue/Nuxt, Preact, React Native, or Expo. Next.js and native projects take precedence over their React dependency; Expo takes precedence over React Native. Mixed frameworks require an explicit choice.
-
-Use `--framework react|vue|preact|vanilla|next|react-native|expo` to override detection and `--cwd apps/my-app` to target a workspace. Plain JavaScript projects use `--framework vanilla`. `--dry-run` previews all commands without changing files.
-
-Vue installs `@sketchicon/vue`, Preact installs `@sketchicon/preact`, and vanilla installs `@sketchicon/dom`, without React. React, Next.js, and native apps share `sketchicon`. All use the same separately selected geometry packs. Next.js Server Components can import `sketchicon/server`. Native and Expo apps import `sketchicon/native`; bare React Native installs `react-native-svg` and requires a native rebuild (and pods on iOS). Expo runs `expo install react-native-svg` with the selected package manager to match the SDK.
-
-Angular is detected with an actionable unsupported-adapter error. No dedicated Angular or Svelte component adapter is shipped.
+[Installer flags](https://github.com/MayankBansal12/sketchicon/blob/main/packages/create-sketchicon/README.md) · [Migrate from 0.1](https://github.com/MayankBansal12/sketchicon/blob/main/packages/runtime/MIGRATION.md)

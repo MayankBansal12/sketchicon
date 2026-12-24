@@ -1,100 +1,52 @@
-# SketchIcon release verification
+# Development and testing
 
-SketchIcon tests the packages consumers receive, not only the TypeScript source in
-the workspace. Release verification is split into layers so failures identify the
-broken contract.
+Use the Node version in [.nvmrc](.nvmrc). Published packages require Node 20.11.1 or newer.
 
-## Test layers
+```sh
+nvm use
+npm ci
+npm run dev
+```
 
-| Command | Contract |
+## Before opening a PR
+
+Run `npm run check` to build the workspace, check types, run unit tests and verify the packed packages and website. Consumer tests install dependencies from npm in temporary directories.
+
+CI also runs two browser suites. Run them locally after the build.
+
+```sh
+npx playwright install chromium --only-shell
+npm run test:consumer
+npm run verify:adapters:browser
+```
+
+## Run a single check
+
+Run `npm run build` first when testing generated files or packed packages.
+
+| Command | What it checks |
 | --- | --- |
-| `npm test` | Renderer, React/Vue components, Vue client/SSR behavior, catalog, installer parsing, framework/package-manager detection, and migration units |
-| `npm run verify:package` | Export maps, client/server boundaries, executable bins, declarations, and dependency isolation |
-| `npm run verify:distribution` | Packed file counts, package sizes, direct-import startup, and provider-barrel startup |
-| `npm run verify:installer` | Packed React/Vue installs plus missing, ambiguous, override, Angular, and monorepo detection flows |
-| `npm run verify:consumer` | Packed TypeScript/NodeNext/Bundler consumers, React 18/19, Vue 3.3/3.4/3.5 strict templates and SSR, RSC, and provider isolation |
-| `npm run verify:bundle` | Vite tree-shaking and size budgets for React/Vue barrel and direct imports |
-| `npm run verify:frameworks` | Packed Vue SFC/Vite + SSR, React/Vite, React Router, and Next.js production builds |
-| `npm run verify:native` | Packed-package native TypeScript, real `react-native-svg` component rendering with the React Native Jest preset, and Expo Metro production exports for Android, iOS, and web |
-| `npm run verify:adapters` | Packed Preact/DOM installs without React, NodeNext/Bundler types, SSR, DOM rendering, browser ESM, and tree shaking |
-| `npm run verify:adapters:browser` | Packed Preact hydration and SVG refs/events, vanilla updates/listeners, and no-build HTML in Chromium |
-| `npm run verify:web` | The production catalog website, lazy chunks, documentation, and catalog completeness |
-| `npm run verify:registry -- <version>` | The literal public `npx sketchicon@<version>` flow after npm publication |
+| `npm test` | Renderer, adapters, installer and migration |
+| `npm run verify:catalog` | Generated geometry and exclusions |
+| `npm run verify:package` | Exports, types, binaries and dependencies |
+| `npm run verify:distribution` | Tarball contents, size and import budgets |
+| `npm run verify:installer` | Both CLI commands, detection, overrides, workspaces and 0.1 migration |
+| `npm run verify:consumer` | TypeScript imports, React 18/19, Server Components, Vue templates and SSR |
+| `npm run verify:bundle` | Tree shaking and bundle sizes |
+| `npm run verify:frameworks` | Vite, Vue, React Router and Next.js builds |
+| `npm run verify:adapters` | Preact and vanilla installs without React, SSR, DOM updates and browser modules |
+| `npm run verify:native` | Native types, Jest rendering and Metro exports for Android, iOS and web |
+| `npm run verify:web` | Prerendered HTML, lazy chunks, docs and catalog links |
+| [`npm run test:consumer`](tests/consumer/README.md) | CLI installs and rendering in Chromium with Vite and Next.js |
+| `npm run verify:adapters:browser` | Preact hydration, SVG refs and events, vanilla updates and plain HTML |
 
-`npm run check` runs every pre-publication layer. The publish workflow runs the
-public registry smoke after all packages for the tagged version are available.
+The native fixtures cover Expo 53 / React Native 0.79 and Expo 57 / React Native 0.86. Test native builds and screen readers on a device or simulator separately. See [the Jest configuration](tests/native/jest.config.cjs) for the ESM dependencies that need transforming.
 
-## Installer scenarios
+## Release
 
-`verify:installer` covers:
+1. Update the eight public package versions, their exact `@sketchicon/core` pins and `package-lock.json` together.
+2. Run `npm run release:verify -- vX.Y.Z` with the proposed tag. It checks version alignment and availability on npm.
+3. Check the packed READMEs and wait for both CI jobs. Pushing a `vX.Y.Z` tag starts [publication](.github/workflows/publish.yml). Stable versions use `latest`.
+4. Check the registry test at the end of the workflow. To repeat it, run `npm run verify:registry -- X.Y.Z`.
 
-- `npm install sketchicon` as a runtime-only installation. It installs
-  `@sketchicon/core`, exposes the `sketchicon` bin, renders custom geometry, and
-  does not install an icon provider.
-- A fresh React app using `--yes`. Lucide is selected as the default pack.
-- An app already declaring `@sketchicon/lucide`. Lucide is retained without
-  adding Hugeicons.
-- An app already declaring `@sketchicon/hugeicons`. Hugeicons is retained without
-  adding Lucide.
-- A SketchIcon 0.1.5 app with existing root and direct icon imports. Migration
-  rewrites imports and retains the Lucide provider even when Hugeicons is also
-  selected.
-- A Vue 3 app installs `@sketchicon/vue` and no React runtime.
-- Missing-framework non-interactive failure and explicit `--framework` override.
-- React + Vue/Nuxt ambiguity with dependency evidence and recovery guidance.
-- Angular recognition with a clear adapter-not-available error.
-- `--cwd` targeting of a Vue/Nuxt package inside an ambiguous monorepo.
-
-The migration case refers to SketchIcon `0.1.5`. SketchIcon does not rewrite
-imports from unrelated packages such as `lucide-react` or `@hugeicons/react`.
-
-## Installation contract
-
-`npm install sketchicon` is intentionally valid, but provides only the React
-runtime, custom geometry support, and the framework-independent renderer. A
-catalog requires a provider:
-
-```sh
-npm install sketchicon @sketchicon/lucide
-# or
-npm install sketchicon @sketchicon/hugeicons
-```
-
-The initializer is the convenient path for selecting providers:
-
-```sh
-npx sketchicon@latest
-```
-
-The CI consumer job also runs `verify:adapters:browser` after installing Chromium.
-Run `npx playwright install chromium --only-shell` once before running it locally.
-The new adapter checks install tarballs outside the workspace and assert that
-React, React DOM, React types, and the React adapter are absent. Vanilla fixtures
-also assert that Preact is absent. Installer verification covers both command
-aliases, explicit framework selection, repeat installs, dry runs, and rejection
-of a non-React 0.1 migration before files or dependencies change.
-
-## Native consumer coverage
-
-`verify:native` copies `tests/native` into a temporary directory and installs npm
-archives of the core, runtime, and both providers. It covers both the minimum
-supported generation (Expo 53 / React Native 0.79 / React 19.0 / react-native-svg
-15.11) and the current fixture (Expo 57 / React Native 0.86 / React 19.2 /
-react-native-svg 15.15). Each profile is checked against Expo's bundled
-compatibility manifest. No workspace source aliases or SVG component mocks are
-used. React Native's Jest preset supplies the native host mocks required to render
-in Node. The fixture's Jest configuration
-allows Babel to transform the ESM packages `sketchicon`, `@sketchicon/*`, and
-`svg-pathdata`, along with React Native and `react-native-svg`. Consumers using
-Jest should include these in their `transformIgnorePatterns` allowlist too.
-
-Checks cover geometry parity for both catalogs, deterministic options and
-updates, SVG instance refs, native props, color and size overrides, accessibility
-defaults, and ARIA alias normalization at the native host. Type checks accept
-native styles and callbacks and reject DOM refs, CSS strings, DOM click handlers,
-and children. Metro exports exercise
-the packed entry and provider subpaths for Android, iOS, and web.
-
-These are JavaScript rendering and bundling checks, not device or simulator
-launches. Native binary compilation and on-device screen-reader behavior still
-require testing in a consumer's iOS/Android environment.
+If a publish stops midway, check which packages reached npm before retrying. npm cannot replace a published version.
