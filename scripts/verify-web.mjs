@@ -39,7 +39,12 @@ for (const expected of [
   "Icons that feel",
   "Pick one. Make it yours.",
   "Preparing the icon library",
-  `${formattedIconCount} deterministic, customizable hand-drawn SVG icons for React, Vue, Preact, vanilla JavaScript, and React Native.`,
+  `${formattedIconCount} hand-drawn SVG icons for React, Next.js, Vue, Nuxt, Preact, vanilla JavaScript, React Native and Expo.`,
+  "01 / The library",
+  "Slide from crisp lines to a loose sketch.",
+  "Select framework",
+  "Installation guide",
+  "Browse icons",
 ]) {
   if (!html.includes(expected)) throw new Error(`Prerendered HTML is missing: ${expected}`);
 }
@@ -61,6 +66,24 @@ for (const expected of ["/icons/usage.md", "/icons/catalog.md"]) {
 }
 if (!usageDocs.includes('from "@sketchicon/hugeicons"') || !usageDocs.includes("aria-hidden")) {
   throw new Error("Icon usage documentation is missing package or accessibility guidance.");
+}
+
+for (const expected of [
+  "--framework react --lucide",
+  "--framework next --lucide",
+  "--framework vue --lucide",
+  "--framework preact --lucide",
+  "--framework vanilla --lucide",
+  "--framework react-native --lucide",
+  "--framework expo --lucide",
+  "@sketchicon/vue",
+  "@sketchicon/preact",
+  "@sketchicon/dom",
+  "sketchicon/native",
+]) {
+  if (!usageDocs.includes(expected)) {
+    throw new Error(`Icon usage documentation is missing framework install guidance: ${expected}`);
+  }
 }
 
 const catalogFiles = (await readdir(path.join(iconDocsRoot, "catalog")))

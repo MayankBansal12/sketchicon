@@ -136,7 +136,7 @@ describe("generated website catalog", () => {
 
   it("renders the first bounded catalog window without loading placeholders", () => {
     const markup = renderToStaticMarkup(
-      createElement(MemoryRouter, null, createElement(IconLibrary)),
+      createElement(MemoryRouter, null, createElement(IconLibrary, { framework: "react", onFrameworkChange: () => {} })),
     );
     expect(markup.match(/<button class="icon-card"/g)).toHaveLength(48);
     expect(markup).not.toContain("icon-card-loading");

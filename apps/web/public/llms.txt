@@ -1,25 +1,16 @@
 # SketchIcon
 
-> Deterministic, customizable hand-drawn SVG icons for React, Next.js, Vue, Preact, vanilla JavaScript, React Native, and Expo, based on Lucide and Hugeicons Core Free geometry.
+Hand-drawn SVG icons for web and native apps. Use the app's renderer with Lucide or Hugeicons Core Free.
 
-SketchIcon provides tree-shakeable icons rendered as accessible inline SVG on the web and native SVG through `sketchicon/native`. Use the documentation below to install the package, render icons, and find canonical icon export names and slugs.
+- [Install and render](/icons/usage.md)
+- [Catalog of export names and slugs](/icons/catalog.md)
+- [Browse and customize icons](/)
+- [Source and package guides](https://github.com/MayankBansal12/sketchicon#installation)
 
-## Documentation
+Run `npx sketchicon@latest` inside the target app. Pass `--lucide`, `--hugeicons` or `--all` to select packs. Use `--framework vanilla` for plain JavaScript and `--dry-run` to preview.
 
-- [Installation and usage](/icons/usage.md): package imports, component properties, accessibility, and framework-independent rendering.
-- [Icon catalog](/icons/catalog.md): compact alphabetical indexes of available icons and aliases.
-- [Interactive icon browser](/): search, preview, customize, and copy icon code.
+Import `SketchIcon` from `sketchicon` for React, `sketchicon/server` for React Server Components, `@sketchicon/vue` for Vue or Nuxt, `@sketchicon/preact` for Preact, or `sketchicon/native` for React Native and Expo. Vanilla JavaScript uses `createSketchIcon` from `@sketchicon/dom`.
 
-## External Resources
+Import geometry from `@sketchicon/lucide` or `@sketchicon/hugeicons`. Prefer direct `icons/<slug>` imports on servers and in Metro. Do not copy SVG path data.
 
-- [npm package](https://www.npmjs.com/package/sketchicon)
-- [Source repository](https://github.com/MayankBansal12/sketchicon)
-
-## Notes
-
-- Import the web renderer from `sketchicon`. For React Native and Expo use `sketchicon/native` with `react-native-svg`; Expo apps should install it with `npx expo install react-native-svg`.
-- Import Lucide icons with named imports from `@sketchicon/lucide` by default. Direct `@sketchicon/lucide/icons/<slug>` imports remain available.
-- Import Hugeicons with named imports from `@sketchicon/hugeicons` by default. Direct `@sketchicon/hugeicons/icons/<slug>` imports remain available.
-- Do not reproduce SVG path data. Import the icon geometry supplied by the package.
-- Native icons accept `accessibilityLabel`, React Native styles, `onPress`, and SVG component refs. Native color defaults to black; set `color` explicitly.
-- Give meaningful web icons an accessible name with `aria-label` or `title`. Hide decorative icons with `aria-hidden="true"`.
+Use `title` or `aria-label` for meaningful web icons and `accessibilityLabel` on native. Decorative icons are hidden by default.

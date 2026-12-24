@@ -1,11 +1,10 @@
 import type { CatalogIconMetadata } from "../generated/catalog";
+import type { Framework } from "../install/frameworks";
 import { formatIconImport } from "./catalog";
-
-export type SnippetFramework = "react" | "vue" | "preact" | "vanilla" | "next" | "react-native" | "expo";
 
 export function formatUsageSnippet(
   icon: CatalogIconMetadata,
-  framework: SnippetFramework,
+  framework: Framework,
   { size, roughness, strokeWidth, color }: { size: number; roughness: number; strokeWidth: number; color: string },
 ): string {
   const iconImport = formatIconImport(icon);
