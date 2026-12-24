@@ -7,31 +7,30 @@ import Search from "@sketchicon/lucide/icons/search";
 import SunMedium from "@sketchicon/lucide/icons/sun-medium";
 import { SketchIcon } from "sketchicon/runtime";
 
+import type { FrameworkSelection } from "../icon-library/IconLibrary";
 import { GithubMark, NpmMark } from "../components/BrandMarks";
 import { RoughBox, RoughTag } from "../components/RoughBox";
+import { FrameworkPicker } from "../install/FrameworkPicker";
+import {
+  initializeCommand,
+  packageManagers,
+  type InstallTarget,
+  type PackageManagerId,
+} from "../install/frameworks";
 import { palette } from "../theme";
 import { formattedIconCount } from "../generated/stats";
-
-const packageManagers = [
-  { command: "pnpm dlx sketchicon@latest", id: "pnpm", label: "pnpm" },
-  { command: "npx sketchicon@latest", id: "npm", label: "npm" },
-  { command: "yarn dlx sketchicon@latest", id: "yarn", label: "yarn" },
-  { command: "bunx sketchicon@latest", id: "bun", label: "bun" },
-] as const;
-
-type PackageManagerId = (typeof packageManagers)[number]["id"];
 
 const IconLibrary = lazy(() => import("../icon-library/IconLibrary"));
 
 export const meta: MetaFunction = () => [
-  { title: "SketchIcon: Hand-drawn icons for React, Vue, Preact, and Native" },
+  { title: "SketchIcon · Hand-drawn icons for web and native apps" },
   {
     name: "description",
-    content: `${formattedIconCount} deterministic, customizable hand-drawn SVG icons for React, Vue, Preact, vanilla JavaScript, and React Native.`,
+    content: `${formattedIconCount} hand-drawn SVG icons for React, Next.js, Vue, Nuxt, Preact, vanilla JavaScript, React Native and Expo.`,
   },
 ];
 
-function IconLibraryBoundary() {
+function IconLibraryBoundary(props: FrameworkSelection) {
   const [shouldLoad, setShouldLoad] = useState(false);
   const boundaryRef = useRef<HTMLDivElement>(null);
 
@@ -59,7 +58,7 @@ function IconLibraryBoundary() {
     <div className="library-boundary" ref={boundaryRef}>
       {shouldLoad ? (
         <Suspense fallback={<LibraryFallback />}>
-          <IconLibrary />
+          <IconLibrary {...props} />
         </Suspense>
       ) : (
         <LibraryFallback />
@@ -75,18 +74,23 @@ function LibraryFallback() {
 export default function Home() {
   const [installCopyState, setInstallCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const [packageManager, setPackageManager] = useState<PackageManagerId>("pnpm");
-  const activeCommand =
-    packageManagers.find((manager) => manager.id === packageManager) ?? packageManagers[0];
+  const [framework, setFramework] = useState<InstallTarget>("auto");
+  const activeCommand = initializeCommand(packageManager, framework);
 
   function selectPackageManager(id: PackageManagerId) {
     setPackageManager(id);
     setInstallCopyState("idle");
   }
 
+  function selectFramework(choice: InstallTarget) {
+    setFramework(choice);
+    setInstallCopyState("idle");
+  }
+
   async function copyInstall() {
     try {
       if (!navigator.clipboard) throw new Error("Clipboard access is unavailable.");
-      await navigator.clipboard.writeText(activeCommand.command);
+      await navigator.clipboard.writeText(activeCommand);
       setInstallCopyState("copied");
     } catch {
       setInstallCopyState("failed");
@@ -122,42 +126,46 @@ export default function Home() {
             <SketchIcon icon={SunMedium} size={64} roughness={1.4} />
           </div>
 
-          <p className="hero-note">{formattedIconCount} icons · Lucide + Hugeicons · React · Vue · Preact · Vanilla · Native</p>
+          <p className="hero-note">{formattedIconCount} icons · Lucide + Hugeicons</p>
           <h1 id="hero-heading">Icons that feel<br />drawn, not generated.</h1>
           <p className="hero-copy">
-            Familiar stroke icons with a loose, human line. Deterministic, accessible, and ready for React, Vue, Preact, and Native.
+            Slide from crisp lines to a loose sketch. Copy the code for your framework.
           </p>
           <div className="install-block">
-            <div className="install-tabs" role="group" aria-label="Package manager">
-              {packageManagers.map((manager, index) => {
-                const active = manager.id === packageManager;
-                return (
-                  <button
-                    key={manager.id}
-                    className={`install-tab${active ? " active" : ""}`}
-                    type="button"
-                    onClick={() => selectPackageManager(manager.id)}
-                    aria-pressed={active}
-                  >
-                    <RoughTag
-                      seed={11 + index * 9}
-                      fill={active ? palette.accentWash : palette.surface}
-                      stroke={active ? palette.accent : palette.line}
-                    />
-                    <span>{manager.label}</span>
-                  </button>
-                );
-              })}
+            <div className="install-controls">
+              <div className="install-tabs" role="group" aria-label="Package manager">
+                {packageManagers.map((manager, index) => {
+                  const active = manager.id === packageManager;
+                  return (
+                    <button
+                      key={manager.id}
+                      className={`install-tab${active ? " active" : ""}`}
+                      type="button"
+                      onClick={() => selectPackageManager(manager.id)}
+                      aria-pressed={active}
+                    >
+                      <RoughTag
+                        seed={11 + index * 9}
+                        fill={active ? palette.accentWash : palette.surface}
+                        stroke={active ? palette.accent : palette.line}
+                      />
+                      <span>{manager.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="control-divider" aria-hidden="true" />
+              <FrameworkPicker context="install" value={framework} onChange={selectFramework} />
             </div>
             <button
               className="install-command"
               type="button"
               onClick={copyInstall}
-              aria-label={`Copy install command: ${activeCommand.command}`}
+              aria-label={`Copy install command: ${activeCommand}`}
             >
               <RoughBox seed={19} fill={palette.accent} stroke={palette.accentStrong} />
               <span className="prompt">$</span>
-              <code>{activeCommand.command}</code>
+              <code>{activeCommand}</code>
               <span className="install-copy-state" aria-live="polite">
                 <SketchIcon icon={installCopyState === "copied" ? Check : Copy} size={18} roughness={0.8} />
                 <span>{installCopyState === "copied" ? "Copied" : installCopyState === "failed" ? "Try again" : "Copy"}</span>
@@ -166,12 +174,22 @@ export default function Home() {
           </div>
           <div className="hero-links">
             <p className="agent-note">
-              For Agents, use <a href="/llms.txt">llms.txt</a>
+              For coding agents, see <a href="/llms.txt">llms.txt</a>
             </p>
-            <a className="browse-link" href="#icons">
-              Browse the whole set
-              <SketchIcon icon={ArrowDown} size={16} roughness={1} />
-            </a>
+            <div className="hero-jumps">
+              <a
+                className="browse-link"
+                href="https://github.com/MayankBansal12/sketchicon#installation"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Installation guide
+              </a>
+              <a className="browse-link" href="#icons">
+                Browse icons
+                <SketchIcon icon={ArrowDown} size={16} roughness={1} />
+              </a>
+            </div>
           </div>
         </section>
 
@@ -179,9 +197,9 @@ export default function Home() {
           <div className="section-heading">
             <p className="section-number">01 / The library</p>
             <h2 id="icons-heading">Pick one. Make it yours.</h2>
-            <p>Search the library, customize drawing, click icon for ready-to-paste code.</p>
+            <p>Search both icon packs and preview your changes as you go.</p>
           </div>
-          <IconLibraryBoundary />
+          <IconLibraryBoundary framework={framework === "auto" ? "react" : framework} onFrameworkChange={selectFramework} />
         </section>
       </main>
 
@@ -191,7 +209,7 @@ export default function Home() {
           <span>sketchicon</span>
         </div>
         <p>
-            built by <a className="footer-link" href="https://mayank.fyi" target="_blank" rel="noreferrer">mayank</a> · currently in beta
+            built by <a className="footer-link" href="https://mayank.fyi" target="_blank" rel="noreferrer">mayank</a>
         </p>
         <p className="attribution">
           credit to <a className="footer-link" href="https://lucide.dev" target="_blank" rel="noreferrer">Lucide</a>, <a className="footer-link" href="https://hugeicons.com" target="_blank" rel="noreferrer">Hugeicons</a>, and <a className="footer-link" href="https://feathericons.com" target="_blank" rel="noreferrer">Feather</a> · inspired by <a className="footer-link" href="https://excalidraw.com/" target="_blank" rel="noreferrer">Excalidraw</a>

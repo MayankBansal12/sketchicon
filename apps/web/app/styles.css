@@ -167,6 +167,7 @@ a {
 
 .social-links a:active,
 .install-command:active,
+.install-tab:active,
 .filter-list button:active,
 .icon-card:active,
 .copy-snippet:active {
@@ -177,7 +178,7 @@ a {
   position: relative;
   display: grid;
   min-height: min(760px, calc(100svh - 78px));
-  padding: 110px 300px 130px;
+  padding: 84px 21% 112px;
   place-items: center;
   align-content: center;
   text-align: center;
@@ -243,6 +244,7 @@ p {
 }
 
 .hero-copy {
+  text-wrap: balance;
   max-width: 610px;
   margin-bottom: 34px;
   color: var(--muted);
@@ -286,9 +288,17 @@ p {
 
 .install-block {
   display: grid;
-  width: min(460px, 100%);
+  width: min(600px, 100%);
   justify-items: center;
   gap: 12px;
+}
+
+.install-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
 }
 
 .install-tabs {
@@ -364,6 +374,10 @@ p {
 
 .install-command code {
   justify-self: start;
+  text-align: left;
+  text-wrap: balance;
+  word-break: keep-all;
+  line-height: 1.5;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 14px;
 }
@@ -394,6 +408,122 @@ p {
 
 .browse-link svg {
   transition: transform 160ms var(--ease-out);
+}
+
+.hero-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 28px;
+}
+
+.control-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  rotate: 1.5deg;
+}
+
+.framework-picker {
+  position: relative;
+  font: 15px/1.3 "Excalifont", sans-serif;
+}
+
+.framework-trigger {
+  position: relative;
+  display: flex;
+  width: 182px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 17px;
+  border: 0;
+  color: var(--accent-strong);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.framework-trigger > :not(.rough-box) {
+  position: relative;
+}
+
+.framework-trigger[aria-expanded="true"] > svg:last-child {
+  rotate: 180deg;
+}
+
+.framework-options {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 5px);
+  right: 0;
+  width: 196px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  text-align: left;
+  color: var(--ink);
+  background: #fffefa;
+  border: 1.5px solid var(--ink);
+  border-radius: 9px 12px 8px 11px;
+  box-shadow: 3px 3px #e5dbff, 0 8px 20px #28223914;
+  transform-origin: top center;
+}
+
+.framework-options[data-side="top"] {
+  top: auto;
+  bottom: calc(100% + 5px);
+  transform-origin: bottom center;
+}
+
+.framework-options li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 6px 8px 5px 7px;
+  cursor: pointer;
+}
+
+.framework-options [aria-selected="true"] {
+  color: var(--accent-strong);
+}
+
+.framework-options [data-active="true"] {
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+.framework-options [data-reset="true"] {
+  margin-top: 4px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 13px;
+}
+
+@media (pointer: coarse) {
+  .framework-options li,
+  .framework-trigger {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .framework-trigger:not(:focus-visible) + .framework-options {
+    animation: show-options 150ms var(--ease-out);
+  }
+
+  @keyframes show-options {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+@media (max-width: 560px) {
+  .control-divider {
+    display: none;
+  }
 }
 
 .floating-card {
@@ -668,6 +798,7 @@ input[type="range"] {
 }
 
 .catalog-panel {
+  container-type: inline-size;
   min-width: 0;
 }
 
@@ -1100,7 +1231,6 @@ footer p {
 
 .snippet-wrap {
   position: relative;
-  overflow: hidden;
   border-radius: 10px 8px 11px 9px;
   background: var(--ink-surface);
 }
@@ -1115,15 +1245,15 @@ footer p {
   font-size: 12px;
 }
 
-.snippet-framework select {
+.snippet-framework .framework-trigger {
+  width: 154px;
   min-height: 36px;
-  padding: 6px 8px;
+  padding: 6px 10px;
   border: 1px solid var(--ink-surface-line);
   border-radius: 6px;
-  color-scheme: dark;
   background: var(--ink-surface-raised);
   color: inherit;
-  font: inherit;
+  font: 12px ui-sans-serif, system-ui, sans-serif;
 }
 
 .snippet-wrap pre {
@@ -1214,8 +1344,8 @@ input:focus-visible {
 
 @media (max-width: 1060px) {
   .hero {
-    padding-right: 190px;
-    padding-left: 190px;
+    padding-right: 20%;
+    padding-left: 20%;
   }
 
   .floating-card {
@@ -1239,7 +1369,7 @@ input:focus-visible {
 @media (max-width: 820px) {
   .hero {
     min-height: 680px;
-    padding: 100px 24px 130px;
+    padding: 120px 24px 130px;
   }
 
   .floating-card {
@@ -1253,7 +1383,7 @@ input:focus-visible {
   }
 
   .floating-card-left {
-    top: 8%;
+    top: 3%;
   }
 
   .floating-card-right {
@@ -1405,7 +1535,7 @@ input:focus-visible {
   }
 
   .hero h1 {
-    font-size: clamp(38px, 11vw, 50px);
+    font-size: clamp(35px, 10.5vw, 50px);
     line-height: 1.02;
   }
 
@@ -1446,6 +1576,10 @@ input:focus-visible {
     min-width: 18px;
   }
 
+  .install-command code {
+    font-size: 12px;
+  }
+
   .icon-library {
     padding-top: 84px;
   }
@@ -1482,6 +1616,16 @@ input:focus-visible {
     min-height: 118px;
   }
 
+  footer {
+    display: block;
+  }
+
+  footer p {
+    margin-top: 12px;
+  }
+}
+
+@container (max-width: 620px) {
   .usage-drawer {
     display: block;
     bottom: 12px;
@@ -1516,14 +1660,6 @@ input:focus-visible {
 
   .drawer-import-name {
     overflow-wrap: anywhere;
-  }
-
-  footer {
-    display: block;
-  }
-
-  footer p {
-    margin-top: 12px;
   }
 }
 

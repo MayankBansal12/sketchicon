@@ -34,7 +34,9 @@ import {
   type ProviderFilter,
 } from "./catalog";
 
-import { formatUsageSnippet, type SnippetFramework } from "./snippets";
+import { FrameworkPicker } from "../install/FrameworkPicker";
+import type { Framework } from "../install/frameworks";
+import { formatUsageSnippet } from "./snippets";
 
 const DEFAULT_COLUMNS = 6;
 const DEFAULT_ROW_HEIGHT = 134;
@@ -219,15 +221,22 @@ const IconCard = memo(function IconCard({
   );
 });
 
+export interface FrameworkSelection {
+  framework: Framework;
+  onFrameworkChange: (framework: Framework) => void;
+}
+
 function UsageDrawer({
   color,
+  framework,
+  onFrameworkChange,
   geometry,
   icon,
   onClose,
   roughness,
   size,
   strokeWidth,
-}: {
+}: FrameworkSelection & {
   color: string;
   geometry: SketchGeometry | undefined;
   icon: CatalogIconMetadata | null;
@@ -236,7 +245,6 @@ function UsageDrawer({
   size: number;
   strokeWidth: number;
 }) {
-  const [framework, setFramework] = useState<SnippetFramework>("react");
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -283,19 +291,15 @@ function UsageDrawer({
       </div>
         <div className="snippet-wrap">
           <div className="snippet-framework">
-            <label htmlFor="usage-framework">Framework</label>
-            <select id="usage-framework" value={framework} onChange={(event) => {
-              setFramework(event.target.value as SnippetFramework);
-              setCopyState("idle");
-            }}>
-              <option value="react">React</option>
-              <option value="vue">Vue / Nuxt</option>
-              <option value="next">Next.js (server)</option>
-              <option value="react-native">React Native</option>
-              <option value="expo">Expo</option>
-              <option value="preact">Preact</option>
-              <option value="vanilla">Vanilla JavaScript</option>
-            </select>
+            <span>Framework</span>
+            <FrameworkPicker
+              context="snippet"
+              value={framework}
+              onChange={(choice) => {
+                onFrameworkChange(choice);
+                setCopyState("idle");
+              }}
+            />
           </div>
           <pre><code>{snippet}</code></pre>
           <button className="copy-snippet" type="button" onClick={copySnippet} aria-live="polite">
@@ -307,7 +311,7 @@ function UsageDrawer({
   );
 }
 
-export default function IconLibrary() {
+export default function IconLibrary(props: FrameworkSelection) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [activeProvider, setActiveProvider] = useState<ProviderFilter>("lucide");
@@ -717,6 +721,7 @@ export default function IconLibrary() {
           )}
 
           <UsageDrawer
+            {...props}
             color={color}
             geometry={selectedIcon ? geometries[selectedIcon.id] : undefined}
             icon={selectedIcon}
