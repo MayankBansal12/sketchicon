@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 
 import { createSSRApp, h, nextTick, reactive } from "vue";
 import { renderToString } from "@vue/server-renderer";
